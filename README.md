@@ -4,18 +4,20 @@ Reloj de sobremesa con el tiempo de Alicante, pensado para tablets Android antig
 
 - Una sola página (`index.html`), sin dependencias, en JavaScript antiguo (ES5).
 - A la izquierda, hora con segundos y fecha. **Toca la hora** para abrir un **pomodoro** (Trabajo 25 / Descanso 5, con aviso sonoro).
-- A la derecha, cinco paneles que rotan cada 15 segundos (o al tocarlos):
+- A la derecha, siete paneles que rotan cada 15 segundos (o al tocarlos):
   1. Tiempo: temperatura, sensación, humedad, viento, mínima/máxima, lluvia, UV, sol y próximas 12 horas.
   2. Calidad del aire y polen.
   3. Estado del mar: temperatura del agua y oleaje.
   4. Fase lunar (calculada en la propia página).
   5. Consejo de ciberseguridad del día.
+  6. Tráfico de Alicante: incidencias y velocidad en detectores de la DGT (datos de [alicante-traffic-live](https://github.com/jpm70/alicante-traffic-live)).
+  7. Cámaras de tráfico en directo del Ayuntamiento de Alicante (10 cámaras que se van alternando).
 - Los datos vienen de [Open-Meteo](https://open-meteo.com/) y se piden directamente desde la página.
 - Modo noche automático (23:00–07:00) y diseño horizontal o vertical.
 
 ## Android antiguo
 
-Un Android 4.4 no confía en los certificados actuales de Let's Encrypt. Para que cargue por HTTPS hay que instalar en la tablet los certificados raíz oficiales *ISRG Root X1* e *ISRG Root X2* (desde <https://letsencrypt.org/certificates/>), y mantener la fecha y hora correctas.
+Un Android 4.4 no confía en los certificados actuales de Let's Encrypt. Para que cargue por HTTPS hay que instalar en la tablet los certificados raíz oficiales *ISRG Root X1* e *ISRG Root X2* (desde <https://letsencrypt.org/certificates/>); para las cámaras, además, la raíz *USERTrust RSA Certification Authority* (Sectigo), y mantener la fecha y hora correctas.
 
 ## Cambiar de ciudad
 

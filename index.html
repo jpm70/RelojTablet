@@ -519,7 +519,7 @@ body{color:#e6f0ff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-siz
       '<div class="sub">' + (ga.activos === 1 ? 'usuario activo ahora' : 'usuarios activos ahora') + '</div>' +
       '<div class="linea">Hoy <b>' + miles(ga.hoy.sesiones) + '</b> visitas · 7 días <b>' + miles(ga.dias7.sesiones) + '</b> · 28 días <b>' + miles(ga.dias28.sesiones) + '</b></div>' +
       '<div class="linea">Páginas vistas (7 días): <b>' + miles(ga.dias7.vistas) + '</b></div>' +
-      (sit ? '<div class="tit" style="margin-top:.9em">Sesiones por sitio (7 días)</div>' + sit : '');
+      (ga.sitios.length > 1 ? '<div class="tit" style="margin-top:.9em">Sesiones por sitio (7 días)</div>' + sit : '');
   }
 
   // ---------- Carga periódica ----------

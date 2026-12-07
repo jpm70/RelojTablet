@@ -9,7 +9,7 @@
 <style>
 /* Compatible con navegadores de Android 4.x: sin flex, sin vw, sin grid */
 html,body{margin:0;padding:0;height:100%;background:#000;overflow:hidden}
-body{color:#e6f0ff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;-webkit-user-select:none;user-select:none}
+body{color:#e6f0ff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:rgba(0,0,0,0)}
 .noche{color:#6b7c92}
 #reloj{position:absolute;left:0;top:0;width:58%;height:100%}
 #panel{position:absolute;left:58%;top:0;width:42%;height:100%}
@@ -23,33 +23,69 @@ body{color:#e6f0ff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-siz
 #fecha{font-size:1.9em;margin-top:.3em;color:#9fb4cc}
 #fecha:first-letter{text-transform:uppercase}
 .noche #fecha{color:#4a586a}
-#ahora{font-size:5.2em;font-weight:200;line-height:1}
-#desc{font-size:1.9em;color:#9fb4cc;margin:.15em 0 .5em}
-.noche #desc{color:#4a586a}
+.gran{font-size:5.2em;font-weight:200;line-height:1}
+.sub{font-size:1.9em;color:#9fb4cc;margin:.15em 0 .5em}
+.noche .sub{color:#4a586a}
+.tit{font-size:1.2em;color:#4fc3f7;letter-spacing:.12em;text-transform:uppercase;margin-bottom:.5em}
+.noche .tit{color:#3d5a70}
 .linea{font-size:1.25em;color:#7f93ab;line-height:1.6}
 .noche .linea{color:#46536a}
 .linea b{color:#e6f0ff;font-weight:400}
 .noche .linea b{color:#6b7c92}
+.consejo{font-size:1.7em;line-height:1.4;color:#c9d8ea;padding:0 1.2em}
+.noche .consejo{color:#55657a}
 #horas{margin-top:.9em;width:100%;border-collapse:collapse;table-layout:fixed}
 #horas td{text-align:center;font-size:1.15em;padding:.3em .1em;border-top:1px solid #1c2733;color:#7f93ab}
 #horas td b{display:block;font-size:1.35em;font-weight:300;color:#e6f0ff}
 .noche #horas td b{color:#6b7c92}
+#puntos{position:absolute;left:0;right:0;bottom:1em;text-align:center;font-size:1.3em;color:#2b3a4a;letter-spacing:.35em}
+#puntos b{color:#4fc3f7;font-weight:400}
 #aviso{position:absolute;right:.6em;bottom:.4em;font-size:.85em;color:#a05050}
+#luna{width:9em;height:9em;margin-bottom:.4em}
+/* pomodoro */
+#pTiempo{font-size:8em;font-weight:200;line-height:1}
+#pModo{font-size:1.5em;color:#4fc3f7;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.4em}
+#pBarra{width:70%;height:.5em;background:#1c2733;margin:.8em auto 1em;border-radius:.25em}
+#pRel{height:100%;width:0;background:#4fc3f7;border-radius:.25em}
+.btn{display:inline-block;font-size:1.5em;padding:.55em 1em;margin:.25em;border:1px solid #2f4258;border-radius:.5em;color:#cfe0f5;background:#0d1620}
+.btn:active{background:#1d3044}
+.noche .btn{color:#55657a;border-color:#222d3a}
+.alarma{color:#ff6b6b}
 </style>
 </head>
 <body>
 <div id="main">
   <div id="reloj"><div class="cel"><div>
-    <div id="hora">--:--<span id="seg"></span></div>
-    <div id="fecha"></div>
+    <div id="vReloj">
+      <div id="hora">--:--<span id="seg"></span></div>
+      <div id="fecha"></div>
+    </div>
+    <div id="vPomo" style="display:none">
+      <div id="pModo">Pomodoro · Trabajo</div>
+      <div id="pTiempo">25:00</div>
+      <div id="pBarra"><div id="pRel"></div></div>
+      <div>
+        <span class="btn" id="bIni">Iniciar</span><span class="btn" id="bRei">Reiniciar</span>
+      </div>
+      <div>
+        <span class="btn" id="bTra">Trabajo 25</span><span class="btn" id="bDes">Descanso 5</span><span class="btn" id="bSal">Salir</span>
+      </div>
+    </div>
   </div></div></div>
   <div id="panel"><div class="cel"><div>
-    <div id="ahora">--°</div>
-    <div id="desc">Cargando el tiempo…</div>
-    <div class="linea" id="l1"></div>
-    <div class="linea" id="l2"></div>
-    <div class="linea" id="l3"></div>
-    <table id="horas"><tr id="fila"></tr></table>
+    <div id="p0" class="pane">
+      <div class="gran" id="ahora">--°</div>
+      <div class="sub" id="desc">Cargando el tiempo…</div>
+      <div class="linea" id="l1"></div>
+      <div class="linea" id="l2"></div>
+      <div class="linea" id="l3"></div>
+      <table id="horas"><tr id="fila"></tr></table>
+    </div>
+    <div id="p1" class="pane" style="display:none"></div>
+    <div id="p2" class="pane" style="display:none"></div>
+    <div id="p3" class="pane" style="display:none"></div>
+    <div id="p4" class="pane" style="display:none"></div>
+    <div id="puntos"></div>
   </div></div></div>
 </div>
 <div id="aviso"></div>
@@ -57,31 +93,71 @@ body{color:#e6f0ff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-siz
 (function () {
   var DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
   var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-  var off = 0;          // desfase entre el reloj de la tablet y el del servidor
-  var datos = null;
+  var LUGAR = 'Alicante', LAT = 38.3452, LON = -0.4810;
+  var NPANES = 5, SEG_PANEL = 15;
+
+  var CONSEJOS = [
+    'Activa el segundo factor de autenticación en tu correo: es la cuenta que abre todas las demás.',
+    'Una contraseña larga de cuatro palabras al azar vale más que una corta con símbolos.',
+    'No reutilices contraseñas: para eso existe un gestor.',
+    'Actualiza el firmware del router: el equipo olvidado es la puerta de entrada más habitual.',
+    'El phishing siempre mete prisa. Si te apremian, para y verifica por otro canal.',
+    'Mira la dirección real antes de iniciar sesión, no el texto del enlace.',
+    'Copias de seguridad 3-2-1: tres copias, dos soportes distintos y una fuera de casa.',
+    'Una copia que nunca has restaurado es una copia que no sabes si funciona.',
+    'Cambia las contraseñas por defecto de routers, cámaras e impresoras.',
+    'El Wi-Fi público no es de fiar: usa VPN o el punto de acceso de tu móvil.',
+    'Cifra el disco del portátil: si lo pierdes, tus datos siguen a salvo.',
+    'Los códigos de verificación por SMS no se comparten con nadie, ni con «el banco».',
+    'Revisa qué apps tienen permiso de micrófono, cámara y ubicación.',
+    'Bloquea tu equipo al levantarte (Win + L) y cierra sesión en los ajenos.',
+    'Un documento con macros de un desconocido es el clásico para colar malware.',
+    'El remitente visible de un correo se falsifica fácil: mira las cabeceras.',
+    'Mínimo privilegio: nadie necesita ser administrador para leer el correo.',
+    'Parchea primero lo que está expuesto a internet; lo interno puede esperar un poco.',
+    'Una cuenta olvidada también es una puerta: bórrala si ya no la usas.',
+    'Comprueba si tu correo ha aparecido en alguna filtración de datos.',
+    'Registra y revisa los accesos de los administradores: también se equivocan.',
+    'Segmenta la red: invitados y dispositivos IoT, en una VLAN aparte.',
+    'El eslabón débil suele ser una persona con prisa, no una máquina.',
+    'Si algo en internet es demasiado bueno para ser verdad, no lo es.',
+    'Desactiva WPS en el router: es cómodo y es un agujero.',
+    'Revisa de vez en cuando qué dispositivos están conectados a tu Wi-Fi.',
+    'No pegues en una consola un comando que no entiendas: léelo antes de ejecutarlo.',
+    'Claves SSH con passphrase y sin acceso por contraseña reducen mucho el riesgo.',
+    'Un secreto subido a un repositorio, aunque lo borres, ya está comprometido: cámbialo.',
+    'Los mejores controles son los aburridos: parches, copias, MFA y mínimos privilegios.',
+    'Antes de pagar una factura «urgente» recibida por correo, llama para confirmarla.'
+  ];
+
+  var off = 0;                 // desfase por si la hora de la tablet se descuadra
+  var datos = null, aire = null, mar = null;
   var ultimo = 0;
+  var cur = 0, timerRot = null;
+  var modo = 'reloj', ultimoToque = 0;
+  var pomo = { modo: 'Trabajo', total: 1500, resta: 1500, corre: false, fin: 0 };
+  var audio = null, alarmaHasta = 0;
 
   function $(id) { return document.getElementById(id); }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
   function ahora() { return new Date(new Date().getTime() + off); }
+  function dec(n, d) { return (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toString().replace('.', ','); }
 
   function ajustar() {
     var w = window.innerWidth || document.documentElement.clientWidth;
     var h = window.innerHeight || document.documentElement.clientHeight;
     var vertical = h > w;
-    document.getElementById('main').className = vertical ? 'v' : '';
-    // tamaño base: la pantalla de 7" de 1024x600 da 16px
+    $('main').className = vertical ? 'v' : '';
     var base = vertical ? Math.min(w / 36, h / 66) : Math.min(w / 64, h / 37.5);
     document.body.style.fontSize = Math.max(8, base) + 'px';
   }
 
+  // ---------- Reloj ----------
   function pintaHora() {
-    var d = ahora();
-    var h = d.getHours();
+    var d = ahora(), h = d.getHours();
     $('hora').innerHTML = pad(h) + ':' + pad(d.getMinutes()) + '<span id="seg"> ' + pad(d.getSeconds()) + '</span>';
     $('fecha').innerHTML = DIAS[d.getDay()] + ', ' + d.getDate() + ' de ' + MESES[d.getMonth()];
     document.body.className = (h >= 23 || h < 7) ? 'noche' : '';
-    // aviso si los datos del tiempo son viejos (más de 50 minutos)
     if (ultimo && (new Date().getTime() - ultimo) > 50 * 60000) {
       $('aviso').innerHTML = 'sin datos nuevos del tiempo';
     } else {
@@ -89,29 +165,98 @@ body{color:#e6f0ff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-siz
     }
   }
 
-  function pintaTiempo() {
-    if (!datos) { return; }
-    var a = datos.ahora, hoy = datos.hoy, man = datos.manana;
-    $('ahora').innerHTML = Math.round(a.temp) + '°';
-    $('desc').innerHTML = a.desc + ' · ' + datos.lugar;
-    $('l1').innerHTML = 'Sens. <b>' + Math.round(a.sens) + '°</b> · Hum. <b>' + Math.round(a.hum) + '%</b> · Viento <b>' + Math.round(a.viento) + ' km/h</b>';
-    $('l2').innerHTML = 'Hoy <b>' + Math.round(hoy.min) + '° / ' + Math.round(hoy.max) + '°</b> · Lluvia <b>' + hoy.lluvia + '%</b> · UV <b>' + Math.round(hoy.uv) + '</b>';
-    $('l3').innerHTML = 'Sol <b>' + hoy.sale + '</b> – <b>' + hoy.pone + '</b> · Mañana <b>' + Math.round(man.min) + '° / ' + Math.round(man.max) + '°</b>';
-    var f = '';
-    for (var i = 0; i < datos.horas.length; i++) {
-      var x = datos.horas[i];
-      f += '<td>' + x.h + '<b>' + Math.round(x.temp) + '°</b>' + x.desc + (x.lluvia >= 30 ? ' ' + x.lluvia + '%' : '') + '</td>';
+  // ---------- Pomodoro ----------
+  function ctxAudio() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!audio && AC) { try { audio = new AC(); } catch (e) { audio = null; } }
+    return audio;
+  }
+  function pita() {
+    var a = ctxAudio();
+    if (!a) { return; }
+    for (var i = 0; i < 3; i++) {
+      var o = a.createOscillator(), g = a.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(a.destination);
+      var t = a.currentTime + i * 0.45;
+      g.gain.setValueAtTime(0.4, t); g.gain.setValueAtTime(0, t + 0.28);
+      o.start(t); o.stop(t + 0.3);
     }
-    $('fila').innerHTML = f;
+  }
+  function pintaPomo() {
+    var r = pomo.resta;
+    $('pTiempo').innerHTML = pad(Math.floor(r / 60)) + ':' + pad(r % 60);
+    $('pModo').innerHTML = 'Pomodoro · ' + pomo.modo;
+    $('pRel').style.width = (pomo.total ? Math.round(100 * (pomo.total - r) / pomo.total) : 0) + '%';
+    $('bIni').innerHTML = pomo.corre ? 'Pausa' : (r > 0 && r < pomo.total ? 'Seguir' : 'Iniciar');
+    var alarma = new Date().getTime() < alarmaHasta;
+    $('pTiempo').className = alarma ? 'alarma' : '';
+  }
+  function pomoFija(nombre, seg) {
+    pomo.modo = nombre; pomo.total = seg; pomo.resta = seg; pomo.corre = false; alarmaHasta = 0; pintaPomo();
+  }
+  function pomoToggle() {
+    ctxAudio();
+    var ahoraMs = new Date().getTime();
+    if (pomo.corre) {
+      pomo.resta = Math.max(0, Math.round((pomo.fin - ahoraMs) / 1000)); pomo.corre = false;
+    } else {
+      if (pomo.resta <= 0) { pomo.resta = pomo.total; }
+      pomo.fin = ahoraMs + pomo.resta * 1000; pomo.corre = true; alarmaHasta = 0;
+    }
+    pintaPomo();
+  }
+  function entraPomo() { modo = 'pomo'; ultimoToque = new Date().getTime(); $('vReloj').style.display = 'none'; $('vPomo').style.display = 'block'; pintaPomo(); }
+  function saleDePomo() { modo = 'reloj'; $('vPomo').style.display = 'none'; $('vReloj').style.display = 'block'; }
+  function tickPomo() {
+    var ms = new Date().getTime();
+    if (pomo.corre) {
+      var r = Math.round((pomo.fin - ms) / 1000);
+      if (r <= 0) { pomo.corre = false; pomo.resta = 0; alarmaHasta = ms + 20000; pita(); }
+      else { pomo.resta = r; }
+    }
+    if (ms < alarmaHasta && Math.round((alarmaHasta - ms) / 1000) % 5 === 0) { pita(); }
+    if (modo === 'pomo') {
+      pintaPomo();
+      // si nadie lo toca y no está corriendo, vuelve al reloj
+      if (!pomo.corre && ms > alarmaHasta && ms - ultimoToque > 5 * 60000) { saleDePomo(); }
+    }
   }
 
-  // ---- Tiempo: la página pide los datos directamente a Open-Meteo ----
-  var LUGAR = 'Alicante', LAT = 38.3452, LON = -0.4810;
-  var URL = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
+  // ---------- Paneles que rotan ----------
+  function muestra(n) {
+    cur = n % NPANES;
+    for (var i = 0; i < NPANES; i++) { $('p' + i).style.display = (i === cur) ? 'block' : 'none'; }
+    var p = '';
+    for (i = 0; i < NPANES; i++) { p += (i === cur) ? '<b>●</b>' : '●'; }
+    $('puntos').innerHTML = p;
+  }
+  function siguiente() { muestra(cur + 1); }
+  function reiniciaRot() { if (timerRot) { clearInterval(timerRot); } timerRot = setInterval(siguiente, SEG_PANEL * 1000); }
+
+  // ---------- Peticiones ----------
+  function pide(url, ok) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', url, true);
+    xhr.timeout = 20000;
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4 || xhr.status !== 200) { return; }
+      try { ok(JSON.parse(xhr.responseText)); } catch (e) { /* se reintenta en el próximo ciclo */ }
+    };
+    xhr.send();
+  }
+
+  var BASE = 'timezone=Europe%2FMadrid';
+  var URL_T = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
     '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m' +
     '&hourly=temperature_2m,weather_code,precipitation_probability' +
     '&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max' +
-    '&timezone=Europe%2FMadrid&forecast_days=2';
+    '&' + BASE + '&forecast_days=2';
+  var URL_A = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + LAT + '&longitude=' + LON +
+    '&current=european_aqi,pm10,pm2_5,ozone,nitrogen_dioxide' +
+    '&hourly=alder_pollen,birch_pollen,grass_pollen,olive_pollen,mugwort_pollen,ragweed_pollen' +
+    '&' + BASE + '&forecast_days=1';
+  var URL_M = 'https://marine-api.open-meteo.com/v1/marine?latitude=' + LAT + '&longitude=' + LON +
+    '&current=wave_height,wave_direction,wave_period,sea_surface_temperature&' + BASE;
 
   function describe(c) {
     if (c === 0) { return 'Despejado'; }
@@ -134,56 +279,166 @@ body{color:#e6f0ff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-siz
     for (k = 0; k < pasos.length; k++) {
       i = i0 + pasos[k];
       if (i < hr.time.length) {
-        horas.push({
-          h: hr.time[i].substring(11, 16),
-          temp: hr.temperature_2m[i],
-          desc: describe(hr.weather_code[i]),
-          lluvia: hr.precipitation_probability[i] || 0
-        });
+        horas.push({ h: hr.time[i].substring(11, 16), temp: hr.temperature_2m[i],
+          desc: describe(hr.weather_code[i]), lluvia: hr.precipitation_probability[i] || 0 });
       }
     }
     function dia(n) {
-      return {
-        max: dy.temperature_2m_max[n], min: dy.temperature_2m_min[n],
+      return { max: dy.temperature_2m_max[n], min: dy.temperature_2m_min[n],
         sale: dy.sunrise[n].substring(11, 16), pone: dy.sunset[n].substring(11, 16),
-        uv: dy.uv_index_max[n] || 0, lluvia: dy.precipitation_probability_max[n] || 0
-      };
+        uv: dy.uv_index_max[n] || 0, lluvia: dy.precipitation_probability_max[n] || 0 };
     }
-    return {
-      lugar: LUGAR,
+    return { lugar: LUGAR,
       ahora: { temp: cur.temperature_2m, sens: cur.apparent_temperature, hum: cur.relative_humidity_2m,
                viento: cur.wind_speed_10m, desc: describe(cur.weather_code) },
-      hoy: dia(0), manana: dia(1), horas: horas
-    };
+      hoy: dia(0), manana: dia(1), horas: horas };
   }
 
-  function cargar() {
-    var xhr = new XMLHttpRequest();
-    xhr.open('GET', URL, true);
-    xhr.timeout = 20000;
-    xhr.onreadystatechange = function () {
-      if (xhr.readyState !== 4) { return; }
-      if (xhr.status === 200) {
-        try {
-          datos = convierte(JSON.parse(xhr.responseText));
-          ultimo = new Date().getTime();
-          pintaTiempo();
-        } catch (e) { /* se reintenta en el próximo ciclo */ }
+  function pintaTiempo() {
+    if (!datos) { return; }
+    var a = datos.ahora, hoy = datos.hoy, man = datos.manana;
+    $('ahora').innerHTML = Math.round(a.temp) + '°';
+    $('desc').innerHTML = a.desc + ' · ' + datos.lugar;
+    $('l1').innerHTML = 'Sens. <b>' + Math.round(a.sens) + '°</b> · Hum. <b>' + Math.round(a.hum) + '%</b> · Viento <b>' + Math.round(a.viento) + ' km/h</b>';
+    $('l2').innerHTML = 'Hoy <b>' + Math.round(hoy.min) + '° / ' + Math.round(hoy.max) + '°</b> · Lluvia <b>' + hoy.lluvia + '%</b> · UV <b>' + Math.round(hoy.uv) + '</b>';
+    $('l3').innerHTML = 'Sol <b>' + hoy.sale + '</b> – <b>' + hoy.pone + '</b> · Mañana <b>' + Math.round(man.min) + '° / ' + Math.round(man.max) + '°</b>';
+    var f = '';
+    for (var i = 0; i < datos.horas.length; i++) {
+      var x = datos.horas[i];
+      f += '<td>' + x.h + '<b>' + Math.round(x.temp) + '°</b>' + x.desc + (x.lluvia >= 30 ? ' ' + x.lluvia + '%' : '') + '</td>';
+    }
+    $('fila').innerHTML = f;
+  }
+
+  // ---------- Aire y polen ----------
+  function categoriaAqi(v) {
+    if (v <= 20) { return 'Buena'; }
+    if (v <= 40) { return 'Aceptable'; }
+    if (v <= 60) { return 'Moderada'; }
+    if (v <= 80) { return 'Mala'; }
+    if (v <= 100) { return 'Muy mala'; }
+    return 'Extremadamente mala';
+  }
+  function pintaAire() {
+    var el = $('p1');
+    if (!aire) { el.innerHTML = '<div class="tit">Calidad del aire</div><div class="sub">Cargando…</div>'; return; }
+    var c = aire.current, h = aire.hourly, i0 = 0, k;
+    for (k = 0; k < h.time.length; k++) { if (h.time[k] === c.time.substring(0, 13) + ':00') { i0 = k; break; } }
+    var tipos = [['alder_pollen', 'Aliso'], ['birch_pollen', 'Abedul'], ['grass_pollen', 'Gramíneas'],
+                 ['olive_pollen', 'Olivo'], ['mugwort_pollen', 'Artemisa'], ['ragweed_pollen', 'Ambrosía']];
+    var polen = [];
+    for (k = 0; k < tipos.length; k++) {
+      var v = h[tipos[k][0]] ? h[tipos[k][0]][i0] : null;
+      if (v !== null && v !== undefined && v >= 1) {
+        polen.push(tipos[k][1] + ' <b>' + (v >= 50 ? 'alto' : (v >= 10 ? 'medio' : 'bajo')) + '</b>');
       }
-    };
-    xhr.send();
+    }
+    el.innerHTML = '<div class="tit">Calidad del aire · ' + LUGAR + '</div>' +
+      '<div class="gran">' + Math.round(c.european_aqi) + '</div>' +
+      '<div class="sub">' + categoriaAqi(c.european_aqi) + '</div>' +
+      '<div class="linea">PM2,5 <b>' + dec(c.pm2_5, 1) + '</b> · PM10 <b>' + dec(c.pm10, 1) + '</b> µg/m³</div>' +
+      '<div class="linea">Ozono <b>' + Math.round(c.ozone) + '</b> · NO₂ <b>' + dec(c.nitrogen_dioxide, 1) + '</b> µg/m³</div>' +
+      '<div class="linea">Polen: ' + (polen.length ? polen.join(' · ') : '<b>sin polen relevante</b>') + '</div>';
   }
 
+  // ---------- Mar ----------
+  function rumbo(g) {
+    var n = ['norte', 'nordeste', 'este', 'sudeste', 'sur', 'sudoeste', 'oeste', 'noroeste'];
+    return n[Math.round(g / 45) % 8];
+  }
+  function estadoMar(h) {
+    if (h < 0.1) { return 'Calma'; }
+    if (h < 0.5) { return 'Rizada'; }
+    if (h < 1.25) { return 'Marejadilla'; }
+    if (h < 2.5) { return 'Marejada'; }
+    if (h < 4) { return 'Fuerte marejada'; }
+    if (h < 6) { return 'Mar gruesa'; }
+    return 'Mar muy gruesa';
+  }
+  function pintaMar() {
+    var el = $('p2');
+    if (!mar || mar.current.wave_height === null) { el.innerHTML = '<div class="tit">Estado del mar</div><div class="sub">' + (mar ? 'Sin datos' : 'Cargando…') + '</div>'; return; }
+    var c = mar.current;
+    el.innerHTML = '<div class="tit">Mar frente a ' + LUGAR + '</div>' +
+      '<div class="gran">' + (c.sea_surface_temperature !== null ? Math.round(c.sea_surface_temperature) + '°' : '—') + '</div>' +
+      '<div class="sub">Temperatura del agua</div>' +
+      '<div class="linea"><b>' + estadoMar(c.wave_height) + '</b> · olas <b>' + dec(c.wave_height, 1) + ' m</b></div>' +
+      '<div class="linea">Periodo <b>' + dec(c.wave_period, 1) + ' s</b> · del <b>' + rumbo(c.wave_direction) + '</b></div>';
+  }
+
+  // ---------- Luna ----------
+  var SIN = 29.530588853;
+  function faseLuna(d) {
+    var dias = (d.getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000;
+    return (((dias % SIN) + SIN) % SIN) / SIN;
+  }
+  function nombreFase(p) {
+    if (p < 0.03 || p >= 0.97) { return 'Luna nueva'; }
+    if (p < 0.22) { return 'Luna creciente'; }
+    if (p < 0.28) { return 'Cuarto creciente'; }
+    if (p < 0.47) { return 'Gibosa creciente'; }
+    if (p < 0.53) { return 'Luna llena'; }
+    if (p < 0.72) { return 'Gibosa menguante'; }
+    if (p < 0.78) { return 'Cuarto menguante'; }
+    return 'Luna menguante';
+  }
+  function dibujaLuna(canvas, p) {
+    var x = canvas.getContext('2d'), w = canvas.width, r = w / 2 - 4, cx = w / 2, cy = w / 2;
+    var k = Math.cos(p * 2 * Math.PI), creciente = p < 0.5, claro = '#e8eef7', oscuro = '#1c2733';
+    x.clearRect(0, 0, w, w);
+    x.fillStyle = oscuro; x.beginPath(); x.arc(cx, cy, r, 0, 2 * Math.PI); x.fill();
+    x.fillStyle = claro; x.beginPath();
+    x.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2, !creciente); x.closePath(); x.fill();
+    x.save(); x.translate(cx, cy); x.scale(Math.max(0.001, Math.abs(k)), 1);
+    x.beginPath(); x.arc(0, 0, r, 0, 2 * Math.PI); x.restore();
+    x.fillStyle = (k > 0) ? oscuro : claro;   // después de restore(), que devuelve el color anterior
+    x.fill();
+  }
+  function pintaLuna() {
+    var d = ahora(), p = faseLuna(d), ilum = Math.round((1 - Math.cos(p * 2 * Math.PI)) / 2 * 100);
+    var llena = Math.round((p < 0.5 ? (0.5 - p) : (1.5 - p)) * SIN);
+    var nueva = Math.round((1 - p) * SIN);
+    $('p3').innerHTML = '<div class="tit">Luna</div><canvas id="luna" width="180" height="180"></canvas>' +
+      '<div class="sub">' + nombreFase(p) + '</div>' +
+      '<div class="linea">Iluminada <b>' + ilum + '%</b></div>' +
+      '<div class="linea">Llena en <b>' + llena + ' d</b> · Nueva en <b>' + nueva + ' d</b></div>';
+    dibujaLuna($('luna'), p);
+  }
+
+  // ---------- Consejo del día ----------
+  function pintaConsejo() {
+    var d = ahora(), ini = new Date(d.getFullYear(), 0, 0);
+    var dia = Math.floor((d.getTime() - ini.getTime()) / 86400000);
+    $('p4').innerHTML = '<div class="tit">Consejo de ciberseguridad</div><div class="consejo">' + CONSEJOS[dia % CONSEJOS.length] + '</div>';
+  }
+
+  // ---------- Carga periódica ----------
+  function cargaTiempo() { pide(URL_T, function (j) { datos = convierte(j); ultimo = new Date().getTime(); pintaTiempo(); }); }
+  function cargaAire() { pide(URL_A, function (j) { aire = j; pintaAire(); }); }
+  function cargaMar() { pide(URL_M, function (j) { mar = j; pintaMar(); }); }
+
+  // ---------- Arranque ----------
   window.onresize = ajustar;
   ajustar();
-  pintaHora();
-  setInterval(pintaHora, 1000);
-  cargar();
-  setInterval(cargar, 5 * 60 * 1000);
+  pintaHora(); pintaAire(); pintaMar(); pintaLuna(); pintaConsejo(); muestra(0); reiniciaRot();
+  setInterval(function () { pintaHora(); tickPomo(); }, 1000);
+  cargaTiempo(); cargaAire(); cargaMar();
+  setInterval(cargaTiempo, 5 * 60 * 1000);
+  setInterval(function () { cargaAire(); cargaMar(); }, 30 * 60 * 1000);
+  setInterval(function () { pintaLuna(); pintaConsejo(); }, 60 * 60 * 1000);
+
+  $('panel').onclick = function () { siguiente(); reiniciaRot(); };
+  $('hora').onclick = entraPomo;
+  $('bIni').onclick = function () { ultimoToque = new Date().getTime(); pomoToggle(); };
+  $('bRei').onclick = function () { ultimoToque = new Date().getTime(); pomoFija(pomo.modo, pomo.total); };
+  $('bTra').onclick = function () { ultimoToque = new Date().getTime(); pomoFija('Trabajo', 1500); };
+  $('bDes').onclick = function () { ultimoToque = new Date().getTime(); pomoFija('Descanso', 300); };
+  $('bSal').onclick = saleDePomo;
+
   // recarga completa cada noche a las 04:00 por si la página se queda corrupta
   setInterval(function () {
     var d = ahora();
-    if (d.getHours() === 4 && d.getMinutes() === 0 && d.getSeconds() < 5) { location.reload(); }
+    if (d.getHours() === 4 && d.getMinutes() === 0 && d.getSeconds() < 5 && !pomo.corre) { location.reload(); }
   }, 4000);
 })();
 </script>

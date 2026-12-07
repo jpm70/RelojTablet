@@ -3,8 +3,14 @@
 Reloj de sobremesa con el tiempo de Alicante, pensado para tablets Android antiguas (probado en una Galaxy Tab 3 7.0 con Android 4.4 y Chrome 36).
 
 - Una sola página (`index.html`), sin dependencias, en JavaScript antiguo (ES5).
-- Hora con segundos, fecha, temperatura, sensación, humedad, viento, mínima/máxima, lluvia, UV, sol y previsión de las próximas 12 horas.
-- Los datos vienen de [Open-Meteo](https://open-meteo.com/) y se piden directamente desde la página cada 5 minutos.
+- A la izquierda, hora con segundos y fecha. **Toca la hora** para abrir un **pomodoro** (Trabajo 25 / Descanso 5, con aviso sonoro).
+- A la derecha, cinco paneles que rotan cada 15 segundos (o al tocarlos):
+  1. Tiempo: temperatura, sensación, humedad, viento, mínima/máxima, lluvia, UV, sol y próximas 12 horas.
+  2. Calidad del aire y polen.
+  3. Estado del mar: temperatura del agua y oleaje.
+  4. Fase lunar (calculada en la propia página).
+  5. Consejo de ciberseguridad del día.
+- Los datos vienen de [Open-Meteo](https://open-meteo.com/) y se piden directamente desde la página.
 - Modo noche automático (23:00–07:00) y diseño horizontal o vertical.
 
 ## Android antiguo

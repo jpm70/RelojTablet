@@ -91,6 +91,7 @@ body{color:#e6f0ff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-siz
     <div id="p4" class="pane" style="display:none"></div>
     <div id="p5" class="pane" style="display:none"></div>
     <div id="p6" class="pane" style="display:none"></div>
+    <div id="p7" class="pane" style="display:none"></div>
     <div id="puntos"></div>
   </div></div></div>
 </div>
@@ -100,7 +101,7 @@ body{color:#e6f0ff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-siz
   var DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
   var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   var LUGAR = 'Alicante', LAT = 38.3452, LON = -0.4810;
-  var NPANES = 7, SEG_PANEL = 15;
+  var NPANES = 8, SEG_PANEL = 15;
 
   var CONSEJOS = [
     'Activa el segundo factor de autenticación en tu correo: es la cuenta que abre todas las demás.',
@@ -488,6 +489,20 @@ body{color:#e6f0ff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-siz
     $('camImg').onerror = function () { $('p6').innerHTML = '<div class="tit">Cámara en directo</div><div class="sub">Imagen no disponible</div>'; };
   }
 
+
+  // ---------- YouTube (una GitHub Action guarda los datos en la rama data) ----------
+  var yt = null;
+  function miles(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function pintaYoutube() {
+    var el = $('p7');
+    if (!yt) { el.innerHTML = '<div class="tit">YouTube</div><div class="sub">Cargando…</div>'; return; }
+    el.innerHTML = '<div class="tit">YouTube · ' + esc(yt.canal) + '</div>' +
+      '<div class="gran">' + (yt.ocultos ? '—' : miles(yt.suscriptores)) + '</div>' +
+      '<div class="sub">suscriptores</div>' +
+      '<div class="linea"><b>' + miles(yt.videos) + '</b> vídeos · <b>' + miles(yt.vistas) + '</b> visualizaciones</div>' +
+      '<div class="linea">' + esc(yt.handle) + ' · actualizado ' + (yt.actualizado ? yt.actualizado.substring(11, 16) : '') + ' UTC</div>';
+  }
+
   // ---------- Carga periódica ----------
   function cargaTiempo() { pide(URL_T, function (j) { datos = convierte(j); ultimo = new Date().getTime(); pintaTiempo(); }); }
   function cargaAire() { pide(URL_A, function (j) { aire = j; pintaAire(); }); }
@@ -495,6 +510,7 @@ body{color:#e6f0ff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-siz
     pide(BASE_TRAFICO + 'alerts.json', function (j) { alertas = j; pintaTrafico(); });
     pide(BASE_TRAFICO + 'traffic.json', function (j) { detectores = j; pintaTrafico(); });
   }
+  function cargaYoutube() { pide('https://raw.githubusercontent.com/jpm70/RelojTablet/data/youtube.json?t=' + new Date().getTime(), function (j) { yt = j; pintaYoutube(); }); }
   function cargaMar() { pide(URL_M, function (j) { mar = j; pintaMar(); }); }
 
   // ---------- Arranque ----------
@@ -502,9 +518,10 @@ body{color:#e6f0ff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-siz
   ajustar();
   pintaHora(); pintaAire(); pintaMar(); pintaLuna(); pintaConsejo(); muestra(0); reiniciaRot();
   setInterval(function () { pintaHora(); tickPomo(); }, 1000);
-  cargaTiempo(); cargaAire(); cargaMar(); pintaTrafico(); cargaTrafico();
+  cargaTiempo(); cargaAire(); cargaMar(); pintaTrafico(); cargaTrafico(); pintaYoutube(); cargaYoutube();
   setInterval(cargaTiempo, 5 * 60 * 1000);
   setInterval(cargaTrafico, 5 * 60 * 1000);
+  setInterval(cargaYoutube, 15 * 60 * 1000);
   setInterval(function () { cargaAire(); cargaMar(); }, 30 * 60 * 1000);
   setInterval(function () { pintaLuna(); pintaConsejo(); }, 60 * 60 * 1000);
 

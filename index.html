@@ -92,6 +92,7 @@ body{color:#e6f0ff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-siz
     <div id="p5" class="pane" style="display:none"></div>
     <div id="p6" class="pane" style="display:none"></div>
     <div id="p7" class="pane" style="display:none"></div>
+    <div id="p8" class="pane" style="display:none"></div>
     <div id="puntos"></div>
   </div></div></div>
 </div>
@@ -101,7 +102,7 @@ body{color:#e6f0ff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-siz
   var DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
   var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   var LUGAR = 'Alicante', LAT = 38.3452, LON = -0.4810;
-  var NPANES = 8, SEG_PANEL = 15;
+  var NPANES = 9, SEG_PANEL = 15;
 
   var CONSEJOS = [
     'Activa el segundo factor de autenticación en tu correo: es la cuenta que abre todas las demás.',
@@ -238,7 +239,7 @@ body{color:#e6f0ff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-siz
     $('puntos').innerHTML = p;
     if (cur === 6) { pintaCamara(); }
   }
-  function siguiente() { muestra(cur + 1); }
+  function siguiente() { muestra(cur + 1); if (cur === 8 && !ga) { muestra(cur + 1); } }
   function reiniciaRot() { if (timerRot) { clearInterval(timerRot); } timerRot = setInterval(siguiente, SEG_PANEL * 1000); }
 
   // ---------- Peticiones ----------
@@ -503,6 +504,24 @@ body{color:#e6f0ff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-siz
       '<div class="linea">' + esc(yt.handle) + ' · actualizado ' + (yt.actualizado ? yt.actualizado.substring(11, 16) : '') + ' UTC</div>';
   }
 
+
+  // ---------- Visitas a la web (Google Analytics, vía GitHub Action) ----------
+  var ga = null;
+  function pintaVisitas() {
+    var el = $('p8');
+    if (!ga) { el.innerHTML = ''; return; }
+    var sit = '';
+    for (var i = 0; i < ga.sitios.length && i < 4; i++) {
+      sit += '<div class="linea">' + esc(ga.sitios[i].sitio) + ' <b>' + miles(ga.sitios[i].sesiones) + '</b></div>';
+    }
+    el.innerHTML = '<div class="tit">Visitas a la web</div>' +
+      '<div class="gran">' + miles(ga.activos) + '</div>' +
+      '<div class="sub">' + (ga.activos === 1 ? 'usuario activo ahora' : 'usuarios activos ahora') + '</div>' +
+      '<div class="linea">Hoy <b>' + miles(ga.hoy.sesiones) + '</b> visitas · 7 días <b>' + miles(ga.dias7.sesiones) + '</b> · 28 días <b>' + miles(ga.dias28.sesiones) + '</b></div>' +
+      '<div class="linea">Páginas vistas (7 días): <b>' + miles(ga.dias7.vistas) + '</b></div>' +
+      (sit ? '<div class="tit" style="margin-top:.9em">Sesiones por sitio (7 días)</div>' + sit : '');
+  }
+
   // ---------- Carga periódica ----------
   function cargaTiempo() { pide(URL_T, function (j) { datos = convierte(j); ultimo = new Date().getTime(); pintaTiempo(); }); }
   function cargaAire() { pide(URL_A, function (j) { aire = j; pintaAire(); }); }
@@ -511,6 +530,7 @@ body{color:#e6f0ff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-siz
     pide(BASE_TRAFICO + 'traffic.json', function (j) { detectores = j; pintaTrafico(); });
   }
   function cargaYoutube() { pide('https://raw.githubusercontent.com/jpm70/RelojTablet/data/youtube.json?t=' + new Date().getTime(), function (j) { yt = j; pintaYoutube(); }); }
+  function cargaVisitas() { pide('https://raw.githubusercontent.com/jpm70/RelojTablet/data/ga.json?t=' + new Date().getTime(), function (j) { ga = j; pintaVisitas(); }); }
   function cargaMar() { pide(URL_M, function (j) { mar = j; pintaMar(); }); }
 
   // ---------- Arranque ----------
@@ -518,10 +538,11 @@ body{color:#e6f0ff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-siz
   ajustar();
   pintaHora(); pintaAire(); pintaMar(); pintaLuna(); pintaConsejo(); muestra(0); reiniciaRot();
   setInterval(function () { pintaHora(); tickPomo(); }, 1000);
-  cargaTiempo(); cargaAire(); cargaMar(); pintaTrafico(); cargaTrafico(); pintaYoutube(); cargaYoutube();
+  cargaTiempo(); cargaAire(); cargaMar(); pintaTrafico(); cargaTrafico(); pintaYoutube(); cargaYoutube(); cargaVisitas();
   setInterval(cargaTiempo, 5 * 60 * 1000);
   setInterval(cargaTrafico, 5 * 60 * 1000);
   setInterval(cargaYoutube, 15 * 60 * 1000);
+  setInterval(cargaVisitas, 5 * 60 * 1000);
   setInterval(function () { cargaAire(); cargaMar(); }, 30 * 60 * 1000);
   setInterval(function () { pintaLuna(); pintaConsejo(); }, 60 * 60 * 1000);
 

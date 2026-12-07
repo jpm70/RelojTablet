@@ -1,0 +1,50 @@
+name: Datos del reloj (YouTube y Analytics)
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: datos
+  cancel-in-progress: true
+
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    env:
+      YT_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      GA_CREDENTIALS: ${{ secrets.GA_CREDENTIALS }}
+      GA_PROPERTY: '371500686'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: YouTube
+        run: python3 scripts/yt.py
+
+      - name: Google Analytics (solo si existe el secreto)
+        if: env.GA_CREDENTIALS != ''
+        continue-on-error: true
+        run: |
+          pip install --quiet google-analytics-data
+          python3 scripts/ga.py
+
+      - name: Publicar en la rama data
+        run: |
+          rm -rf data-branch
+          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
+            git clone --quiet --depth 1 --branch data "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data-branch
+          else
+            mkdir data-branch && git -C data-branch init -q -b data
+            git -C data-branch remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          fi
+          cp out/*.json data-branch/
+          cd data-branch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q --amend -m "Datos del reloj" 2>/dev/null || git commit -q -m "Datos del reloj"
+          git push -q --force origin data

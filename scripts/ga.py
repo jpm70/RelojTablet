@@ -51,7 +51,24 @@ for row in hosts.rows:
         h = h[4:]
     sitios.append({"sitio": h, "sesiones": int(row.metric_values[0].value)})
 
+GRUPOS = {
+    "Organic Search": "Buscadores", "Direct": "Directo", "Organic Social": "Redes",
+    "Paid Social": "Redes", "Referral": "Enlaces", "Email": "Correo",
+}
+orig = client.run_report(RunReportRequest(
+    property=prop,
+    dimensions=[Dimension(name="sessionDefaultChannelGroup")],
+    metrics=[Metric(name="sessions")],
+    date_ranges=[DateRange(start_date="6daysAgo", end_date="today")],
+))
+reparto = {}
+for row in orig.rows:
+    n = GRUPOS.get(row.dimension_values[0].value, "Otros")
+    reparto[n] = reparto.get(n, 0) + int(row.metric_values[0].value)
+origen = [{"origen": k, "sesiones": v} for k, v in sorted(reparto.items(), key=lambda kv: -kv[1])]
+
 out = {
+    "origen": origen,
     "activos": activos,
     "hoy": periodos.get("hoy", vacio),
     "dias7": periodos.get("dias7", vacio),

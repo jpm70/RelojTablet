@@ -516,12 +516,17 @@ body{color:#e6f0ff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-siz
     for (i = 0; i < og.length && i < 4; i++) {
       sit += '<div class="linea">' + esc(og[i].origen) + ' <b>' + miles(og[i].sesiones) + '</b> (' + Math.round(100 * og[i].sesiones / (tot || 1)) + ' %)</div>';
     }
+    var fue = '', fs = ga.fuentes || [];
+    for (i = 0; i < fs.length && i < 4; i++) {
+      fue += (i ? ' · ' : '') + esc(fs[i].fuente) + ' <b>' + miles(fs[i].sesiones) + '</b>';
+    }
+    if (fue) { fue = '<div class="linea" style="margin-top:.5em">Fuentes: ' + fue + '</div>'; }
     el.innerHTML = '<div class="tit">Visitas a la web</div>' +
       '<div class="gran">' + miles(ga.activos) + '</div>' +
       '<div class="sub">' + (ga.activos === 1 ? 'usuario activo ahora' : 'usuarios activos ahora') + '</div>' +
       '<div class="linea">Hoy <b>' + miles(ga.hoy.sesiones) + '</b> visitas · 7 días <b>' + miles(ga.dias7.sesiones) + '</b> · 28 días <b>' + miles(ga.dias28.sesiones) + '</b></div>' +
       '<div class="linea">Páginas vistas (7 días): <b>' + miles(ga.dias7.vistas) + '</b></div>' +
-      (sit ? '<div class="tit" style="margin-top:.9em">De dónde llegan (7 días)</div>' + sit : '');
+      (sit ? '<div class="tit" style="margin-top:.9em">De dónde llegan (7 días)</div>' + sit : '') + fue;
   }
 
   // ---------- Carga periódica ----------

@@ -67,7 +67,29 @@ for row in orig.rows:
     reparto[n] = reparto.get(n, 0) + int(row.metric_values[0].value)
 origen = [{"origen": k, "sesiones": v} for k, v in sorted(reparto.items(), key=lambda kv: -kv[1])]
 
+fu = client.run_report(RunReportRequest(
+    property=prop,
+    dimensions=[Dimension(name="sessionSource")],
+    metrics=[Metric(name="sessions")],
+    date_ranges=[DateRange(start_date="6daysAgo", end_date="today")],
+    order_bys=[OrderBy(metric=OrderBy.MetricOrderBy(metric_name="sessions"), desc=True)],
+    limit=8,
+))
+fuentes = []
+for row in fu.rows:
+    f = row.dimension_values[0].value
+    if f in ("(direct)", "(not set)", ""):
+        continue
+    if f in ("lnkd.in", "linkedin.com", "linkedin", "com.linkedin.android"):
+        f = "linkedin"
+    fuentes.append({"fuente": f, "sesiones": int(row.metric_values[0].value)})
+agr = {}
+for x in fuentes:
+    agr[x["fuente"]] = agr.get(x["fuente"], 0) + x["sesiones"]
+fuentes = [{"fuente": k, "sesiones": v} for k, v in sorted(agr.items(), key=lambda kv: -kv[1])][:5]
+
 out = {
+    "fuentes": fuentes,
     "origen": origen,
     "activos": activos,
     "hoy": periodos.get("hoy", vacio),

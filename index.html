@@ -53,6 +53,7 @@ body{color:#e6f0ff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-siz
 #pRel{height:100%;width:0;background:#4fc3f7;border-radius:.25em}
 .btn{display:inline-block;font-size:1.5em;padding:.55em 1em;margin:.25em;border:1px solid #2f4258;border-radius:.5em;color:#cfe0f5;background:#0d1620}
 .btn:active{background:#1d3044}
+.teclas .btn.foco{border-color:#f8c537;box-shadow:0 0 0 .12em #f8c537;color:#fff}
 .noche .btn{color:#55657a;border-color:#222d3a}
 .alarma{color:#ff6b6b}
 </style>
@@ -560,6 +561,32 @@ body{color:#e6f0ff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-siz
   $('bTra').onclick = function () { ultimoToque = new Date().getTime(); pomoFija('Trabajo', 1500); };
   $('bDes').onclick = function () { ultimoToque = new Date().getTime(); pomoFija('Descanso', 300); };
   $('bSal').onclick = saleDePomo;
+
+  // ---------- Mando de la tele (y teclado) ----------
+  // Reloj: ◀ ▶ cambian de panel y OK abre el pomodoro. Pomodoro: ◀ ▶ eligen botón, OK lo pulsa y Atrás vuelve al reloj.
+  // En la tele (app webOS), Atrás desde el reloj cierra la app. En la tablet no cambia nada: solo actúa al pulsar teclas.
+  var BOTONES = ['bIni', 'bRei', 'bTra', 'bDes', 'bSal'], foco = 0;
+  function pintaFoco() { for (var i = 0; i < BOTONES.length; i++) { $(BOTONES[i]).className = 'btn' + (i === foco ? ' foco' : ''); } }
+  function anterior() { var n = (cur - 1 + NPANES) % NPANES; if (n === 8 && !ga) { n = 7; } muestra(n); }
+  document.addEventListener('keydown', function (e) {
+    var k = e.keyCode, atras = (k === 461 || k === 27 || k === 8);
+    document.documentElement.className = 'teclas';
+    if (modo === 'pomo') {
+      ultimoToque = new Date().getTime();
+      if (k === 37) { foco = (foco + BOTONES.length - 1) % BOTONES.length; pintaFoco(); }
+      else if (k === 39) { foco = (foco + 1) % BOTONES.length; pintaFoco(); }
+      else if (k === 13) { $(BOTONES[foco]).onclick(); }
+      else if (atras) { saleDePomo(); }
+      else { return; }
+    } else {
+      if (k === 37) { anterior(); reiniciaRot(); }
+      else if (k === 39) { siguiente(); reiniciaRot(); }
+      else if (k === 13) { entraPomo(); foco = 0; pintaFoco(); }
+      else if (atras && window.PalmSystem) { window.close(); }
+      else { return; }
+    }
+    if (e.preventDefault) { e.preventDefault(); }
+  }, false);
 
   // recarga completa cada noche a las 04:00 por si la página se queda corrupta
   setInterval(function () {

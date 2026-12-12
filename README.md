@@ -15,6 +15,12 @@ Reloj de sobremesa con el tiempo de Alicante, pensado para tablets Android antig
 - Los datos vienen de [Open-Meteo](https://open-meteo.com/) y se piden directamente desde la página.
 - Modo noche automático (23:00–07:00) y diseño horizontal o vertical.
 
+## En la tele (mando)
+
+También funciona con el mando de una TV (probado en una LG con webOS 4.5, como app [Reloj de GhostHome](https://github.com/jpm70/GhostHome)) o con el teclado:
+- Reloj: **◀ ▶** cambian de panel y **OK** abre el pomodoro.
+- Pomodoro: **◀ ▶** eligen botón, **OK** lo pulsa y **Atrás** vuelve al reloj.
+
 ## Android antiguo
 
 Un Android 4.4 no confía en los certificados actuales de Let's Encrypt. Para que cargue por HTTPS hay que instalar en la tablet los certificados raíz oficiales *ISRG Root X1* e *ISRG Root X2* (desde <https://letsencrypt.org/certificates/>); para las cámaras, además, la raíz *USERTrust RSA Certification Authority* (Sectigo), y mantener la fecha y hora correctas.
